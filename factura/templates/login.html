@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Iniciar Sesión - FacturaPro{% endblock %}
+
+{% block content %}
+<div class="flex justify-center items-center py-10">
+    <div
+        class="bg-white p-10 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 w-full max-w-md transform transition-all hover:shadow-[0_8px_40px_rgb(0,0,0,0.08)]">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">Bienvenido de nuevo</h2>
+            <p class="text-slate-500 mt-2 text-sm font-medium">Ingresa tus credenciales para acceder al sistema</p>
+        </div>
+
+        <form method="POST" class="space-y-6">
+            <div>
+                <label for="correo" class="block text-sm font-semibold text-slate-700">Correo Electrónico</label>
+                <div class="mt-2 relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                        </svg>
+                    </div>
+                    <input id="correo" name="correo" type="email" required autocomplete="email"
+                        placeholder="ejemplo@empresa.com"
+                        class="appearance-none block w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:border-indigo-500 sm:text-sm transition-all duration-200 shadow-sm">
+                </div>
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-semibold text-slate-700">Contraseña</label>
+                <div class="mt-2 relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <input id="password" name="password" type="password" required placeholder="••••••••"
+                        class="appearance-none block w-full pl-10 pr-4 py-3 border border-slate-200 rounded-xl bg-slate-50 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:border-indigo-500 sm:text-sm transition-all duration-200 shadow-sm">
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit"
+                    class="w-full flex justify-center items-center py-3 px-4 rounded-xl shadow-md text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 transform active:scale-[0.98]">
+                    <span>Iniciar Sesión</span>
+                    <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                    </svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

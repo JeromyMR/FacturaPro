@@ -1,0 +1,127 @@
+{% extends 'trabajador/base_trabajador.html' %}
+
+{% block title %}Directorio de Clientes - FacturaPro{% endblock %}
+
+{% block main_content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-3xl font-extrabold text-slate-800 tracking-tight">Directorio de Clientes</h2>
+            <p class="text-slate-500 mt-1">Busca clientes en tiempo real y gestiona sus perfiles.</p>
+        </div>
+        <a href="{{ url_for('trabajador.nuevo_cliente') }}" class="w-fit bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 px-5 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center shrink-0">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+            Registrar Cliente
+        </a>
+    </div>
+
+    <!-- Search Input -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="relative">
+            <input type="text" id="buscador" placeholder="Escribe el nombre o cédula para buscar..." class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 block p-4 pl-12 transition-all" autocomplete="off">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+        </div>
+        <p class="text-xs text-slate-400 font-medium">Los resultados comenzarán a aparecer en cuanto empieces a escribir.</p>
+    </div>
+
+    <!-- Results Grid -->
+    <div id="loading" class="hidden flex justify-center py-10">
+        <svg class="animate-spin h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+    </div>
+
+    <div id="mensaje-inicial" class="bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 p-12 text-center text-slate-500">
+        <svg class="w-16 h-16 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <p class="text-sm font-semibold text-slate-600">Búsqueda de clientes</p>
+        <p class="text-xs mt-1">Escribe arriba para visualizar las tarjetas de perfil.</p>
+    </div>
+
+    <div id="resultados-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <!-- Dynamic Cards -->
+    </div>
+</div>
+
+<script>
+const buscador = document.getElementById('buscador');
+const grid = document.getElementById('resultados-grid');
+const loading = document.getElementById('loading');
+const mensajeInicial = document.getElementById('mensaje-inicial');
+let timeout = null;
+
+buscador.addEventListener('input', function() {
+    clearTimeout(timeout);
+    const query = this.value.trim();
+    
+    if (query.length === 0) {
+        grid.innerHTML = '';
+        mensajeInicial.classList.remove('hidden');
+        return;
+    }
+    
+    mensajeInicial.classList.add('hidden');
+    loading.classList.remove('hidden');
+    
+    timeout = setTimeout(() => {
+        fetch(`/trabajador/api/clientes?q=${encodeURIComponent(query)}`)
+            .then(res => res.json())
+            .then(data => {
+                grid.innerHTML = '';
+                loading.classList.add('hidden');
+                
+                if (data.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full bg-white p-8 text-center text-slate-500 rounded-2xl border border-slate-200">
+                            No se encontraron clientes con el término "${query}".
+                        </div>
+                    `;
+                } else {
+                    data.forEach(c => {
+                        let statusBadge = '';
+                        if (c.estado === 'Activo') {
+                            statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Activo</span>';
+                        } else if (c.estado === 'Suspendido') {
+                            statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 animate-pulse">Suspendido</span>';
+                        } else {
+                            statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">Retirado</span>';
+                        }
+                        
+                        const card = document.createElement('div');
+                        card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between';
+                        card.innerHTML = `
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="h-10 w-10 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-600 border border-slate-200">
+                                        ${c.nombre[0].toUpperCase()}
+                                    </div>
+                                    ${statusBadge}
+                                </div>
+                                <div>
+                                    <h4 class="text-base font-bold text-slate-800 line-clamp-1">${c.nombre}</h4>
+                                    <p class="text-xs text-slate-400 font-semibold">Cédula: ${c.cedula}</p>
+                                </div>
+                                <p class="text-xs text-slate-500 font-medium line-clamp-2"><span class="font-bold">Dirección:</span> ${c.direccion || 'Sin dirección'}</p>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-slate-100 mt-4 flex justify-end">
+                                <a href="/trabajador/cliente/${c.id}" class="text-xs font-bold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-colors flex items-center">
+                                    Ver Detalles
+                                    <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                </a>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                loading.classList.add('hidden');
+            });
+    }, 300); // 300ms debounce
+});
+</script>
+{% endblock %}
