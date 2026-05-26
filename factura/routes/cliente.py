@@ -4,6 +4,7 @@ from db import get_db_connection
 import os
 import datetime
 
+# Blueprint para el portal del cliente: consulta de facturas y carga de comprobantes.
 cliente_bp = Blueprint('cliente', __name__, url_prefix='/cliente')
 
 # Directorio de subida de imágenes
@@ -11,10 +12,12 @@ UPLOAD_FOLDER = 'static/uploads/comprobantes'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 
 def allowed_file(filename):
+    # Valida la extensión del archivo antes de guardarlo en disco.
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 @cliente_bp.before_request
 def check_auth():
+    # Todo el módulo requiere que la sesión pertenezca a un cliente.
     if session.get('user_type') != 'cliente':
         return redirect(url_for('auth.login'))
     
@@ -24,6 +27,7 @@ def check_auth():
 
 @cliente_bp.route('/')
 def dashboard():
+    # Carga la ficha del cliente y separa facturas pagadas de las que siguen abiertas.
     cliente_id = session.get('user_id')
     conn = get_db_connection()
     cliente = conn.execute('SELECT * FROM clientes WHERE id = ?', (cliente_id,)).fetchone()
@@ -38,6 +42,7 @@ def dashboard():
 
 @cliente_bp.route('/factura/<int:id>/pagar', methods=['POST'])
 def subir_pago(id):
+    # El cliente solo puede subir comprobantes de sus propias facturas.
     cliente_id = session.get('user_id')
     conn = get_db_connection()
     factura = conn.execute('SELECT * FROM facturas WHERE id = ? AND cliente_id = ?', (id, cliente_id)).fetchone()
@@ -57,14 +62,14 @@ def subir_pago(id):
         return redirect(url_for('cliente.dashboard'))
         
     if file and allowed_file(file.filename):
-        # Generar nombre seguro y único usando timestamp
+        # Genera un nombre único para evitar sobrescribir comprobantes existentes.
         filename = secure_filename(file.filename)
         unique_filename = f"fac_{id}_{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}_{filename}"
         filepath = os.path.join(UPLOAD_FOLDER, unique_filename)
         
         file.save(filepath)
         
-        # Actualizar base de datos
+        # Guarda la ruta web del comprobante y deja la factura en revisión manual.
         db_path = f"/static/uploads/comprobantes/{unique_filename}"
         conn.execute("UPDATE facturas SET estado_pago = 'En Revisión', comprobante_pago = ? WHERE id = ?", (db_path, id))
         conn.commit()

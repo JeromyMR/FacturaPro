@@ -3,6 +3,7 @@ import datetime
 from db import get_db_connection
 
 def daily_billing_job():
+    # Tarea diaria que automatiza la facturación y el cálculo de multas.
     print(f"[{datetime.datetime.now()}] Ejecutando revisión diaria de facturación...")
     conn = get_db_connection()
     today = datetime.date.today()
@@ -20,8 +21,7 @@ def daily_billing_job():
                 # Se suspende automáticamente en la fecha de corte
                 conn.execute('UPDATE clientes SET estado = ? WHERE id = ?', ('Suspendido', c['id']))
     
-    # 2. Aplicar multa de $2 a facturas atrasadas
-    # Factura atrasada: estado_pago != 'Pagado' AND fecha_creacion < today
+    # 2. Recalcular la multa de todas las facturas no pagadas según los días transcurridos.
     facturas_pendientes = conn.execute("SELECT id, fecha_creacion FROM facturas WHERE estado_pago != 'Pagado'").fetchall()
     for f in facturas_pendientes:
         try:
@@ -42,6 +42,6 @@ def start_scheduler():
     scheduler = BackgroundScheduler()
     # Ejecutar todos los días a medianoche
     scheduler.add_job(func=daily_billing_job, trigger="cron", hour=0, minute=0)
-    # Ejecutar una vez al inicio del programa
+    # Ejecutar una vez al inicio asegura que el estado se sincronice aunque el servidor haya estado apagado.
     daily_billing_job()
     scheduler.start()

@@ -3,18 +3,21 @@ import random
 from werkzeug.security import generate_password_hash
 import datetime
 
-# List of realistic mock names
+# Datos base para construir clientes de prueba con nombres y ciudades creíbles.
 first_names = ["Juan", "María", "José", "Ana", "Carlos", "Luis", "Laura", "Pedro", "Elena", "Diego", "Paula", "Andrés", "Sofia", "Javier", "Lucia", "Miguel", "Isabella", "David", "Camila", "Fernando"]
 last_names = ["González", "Rodríguez", "López", "Martínez", "Pérez", "Gómez", "Sánchez", "Díaz", "Álvarez", "Fernández", "Ruiz", "Ramírez", "Cruz", "García", "Herrera", "Castro", "Vargas", "Morales", "Rios", "Ortega"]
 cities = ["Quito", "Guayaquil", "Cuenca", "Santo Domingo", "Machala", "Manta", "Portoviejo", "Loja", "Ambato", "Esmeraldas"]
 
 def generate_random_cedula():
+    # Genera una cédula ficticia de 10 dígitos para pruebas.
     return "".join([str(random.randint(0, 9)) for _ in range(10)])
 
 def generate_random_phone():
+    # Genera números móviles con el formato habitual usado en los datos de ejemplo.
     return "09" + "".join([str(random.randint(0, 9)) for _ in range(8)])
 
 def generate_mock_data():
+    # Inserta un volumen grande de clientes para probar búsqueda, paginación y rendimiento.
     conn = sqlite3.connect('database.db')
     cur = conn.cursor()
     
@@ -30,6 +33,7 @@ def generate_mock_data():
     emails_used = set(['cliente1@empresa.com', 'cliente2@empresa.com'])
     
     for i in range(3000):
+        # Se fuerza unicidad manual para evitar choques con restricciones UNIQUE.
         cedula = generate_random_cedula()
         while cedula in cedulas_used:
             cedula = generate_random_cedula()
@@ -46,7 +50,7 @@ def generate_mock_data():
         phone = generate_random_phone()
         address = f"Calle {random.randint(1, 100)} y Av. {random.choice(cities)}"
         
-        # Weighted status: 70% Activo, 20% Suspendido, 10% Retirado
+        # Distribución sesgada para que la mayoría de clientes queden activos.
         rand_status = random.random()
         if rand_status < 0.70:
             status = 'Activo'
@@ -75,6 +79,7 @@ def generate_mock_data():
     past_date = today - datetime.timedelta(days=10)
     
     for client_id, estado, fecha_corte in inserted_clients:
+        # El estado del cliente define qué tipo de factura demo se genera.
         if estado == 'Activo':
             if random.random() < 0.8:
                 bills_to_insert.append((client_id, past_date.strftime('%Y-%m-%d'), today.strftime('%Y-%m-%d'), None, 35.0, 0.0, 'Pagado'))
